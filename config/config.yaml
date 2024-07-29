@@ -1,0 +1,48 @@
+EvalGru:
+  gru_threshold: 0.007
+  model_path: D:/changchengpdm/codes/models/gru_20240422.pth
+  name: DEEPNETWORK
+  ratio: 0.5
+
+Feature:
+  feature_csv_name: feature.csv_feature4.csv_feature5.csv_feature2.csv_feature3.csv_feature6.csv
+  featureaxis: speed_torque_position
+  featuredirpath: D:/changchengpdm/codes/feature/RSB011222/
+  positionthreshold: 0.95
+  speedthreshold: 0.95
+  torquethreshold: 0.95
+
+Logger:
+  #日志参数
+  backupCount: 7
+  interval: 1
+  logger_name: B7
+  logger_path: D:\logs
+  logger_prefix: PDMLOG
+  when: midnight
+
+ModelPara:
+  rsb011222_positive_sample_path: D:/changchengpdm/codes/feature/RSB011222/rsb011222_positive_features.npy
+  rsb011222_threshold: 0.5
+  # 异常告警线
+  rsb011222_abnormal_threshold:
+  rsb30r1_positive_sample_path: D:/changchengpdm/codes/feature/RSB30R1/rsb30r1_positive_features.npy
+  rsb30r1_threshold: 0.5
+  # 异常告警线
+  rsb30r1_abnormal_threshold:
+
+Postgresql:
+  #postgre 数据库参数
+  database: postgres
+  host: localhost
+  password: postgres
+  port: '5432'
+  username: postgres
+
+RabbitmqCommunication:
+  host: localhost
+  userName: guest
+  passWord: guest
+  port: 5672
+  queueName: cc_forecast_algorithm_analysis
+
