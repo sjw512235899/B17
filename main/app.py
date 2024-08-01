@@ -201,8 +201,9 @@ def startProcess(function, message):
 
 
 def callback(ch, method, properties, body):
+	print(body.decode())
 	parsed_data = json.loads(body.decode())  # 解析传过来的信息
-	print(parsed_data)
+
 	if parsed_data["deviceName"] == "RSB30R1":
 		startProcess(process_30R1, parsed_data)
 	elif parsed_data["deviceName"] == "RSB011222":

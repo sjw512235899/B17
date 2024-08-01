@@ -11,6 +11,7 @@ import pika
 
 
 def sendMessage(host, queueName, message):
+	message = json.dumps(message)
 	# 创建连接和信道
 	connection = pika.BlockingConnection(pika.ConnectionParameters(host=host))
 	channel = connection.channel()
@@ -32,6 +33,23 @@ def sendMessage(host, queueName, message):
 if __name__ == '__main__':
 	host = 'localhost'  # RabbitMQ服务器地址
 	queue_name = 'testQueue'  # 队列名称
-	message = json.dumps(list({"zjj", "wj"}))  # 消息内容
+	# 消息内容
+	message = {
+		"id": "TASK ID",
+		"dataId": "servo data id",
+		"eqpName": "device name",
+		"servoTableName": "servo tablename",
+		"traceTableName": "trace tablename",
+		"algo": [
+			{
+				"id": "algname_edition_release date",
+				"key": "X",
+				"value": "",
+				"range": "30",  # 参考范围
+				"result": "",
+				"detail": ""
+			}
+		]
+	}
 
 	sendMessage(host, queue_name, message)
