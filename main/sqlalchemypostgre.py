@@ -5,16 +5,22 @@
 # @ProjectName :PyCharm
 # @File    : sqlalchemypostgre.py
 # @Description :postgre数据库文件
+
 import datetime
 from sqlalchemy import Column, String, Integer, DateTime, create_engine, Double
 from sqlalchemy.orm import declarative_base
-from Tools import config_data
+
+from main.Tools import configData
 
 """连接到postgres"""
 # 构建连接字符串
-connection_string = f'postgresql+psycopg2://{config_data.postgre_username}:{config_data.postgre_password}@{config_data.postgre_host}:{config_data.postgre_port}/{config_data.postgre_database}'
+connectionString = (f'postgresql+psycopg2://{configData["Postgresql"]["username"]}:'
+                     f'{configData["Postgresql"]["password"]}'
+                     f'@{configData["Postgresql"]["host"]}:'
+                     f'{configData["Postgresql"]["port"]}/{configData["Postgresql"]["database"]}')
+
 # 创建引擎
-engine = create_engine(url=connection_string, echo=False)
+engine = create_engine(url=connectionString, echo=False)
 Base = declarative_base()
 
 

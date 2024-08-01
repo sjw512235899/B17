@@ -16,9 +16,9 @@ Logger:
   #日志参数
   backupCount: 7
   interval: 1
-  logger_name: B7
-  logger_path: D:\logs
-  logger_prefix: PDMLOG
+  loggerName: B7
+  loggerPath: D:\logs
+  loggerPrefix: PDMLOG
   when: midnight
 
 ModelPara:
@@ -39,10 +39,11 @@ Postgresql:
   port: '5432'
   username: postgres
 
-RabbitmqCommunication:
+RabbitmqCommunicationTest:
+  # 测试环境rabbitmq参数
   host: localhost
   userName: guest
   passWord: guest
   port: 5672
-  queueName: cc_forecast_algorithm_analysis
+  queueName: testQueue
 

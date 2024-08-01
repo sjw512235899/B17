@@ -9,6 +9,9 @@ import logging
 import os
 from datetime import datetime, timedelta
 from logging.handlers import TimedRotatingFileHandler
+
+import yaml
+
 currentRoot = os.path.dirname(__file__)
 
 
@@ -221,12 +224,12 @@ class LoggerManager:
         :param backupCount: 保留的旧日志文件个数
         :param level: 日志级别
         """
-		self.loggerName = configData.logger_name
-		self.logDirectory = configData.logger_path
-		self.logPrefix = configData.logger_prefix
-		self.when = configData.logger_when
-		self.interval = configData.logger_interval
-		self.backupCount = configData.logger_backupCount
+		self.loggerName = configData["Logger"]["loggerName"]
+		self.logDirectory = configData["Logger"]["loggerPath"]
+		self.logPrefix = configData["Logger"]["loggerPrefix"]
+		self.when = configData["Logger"]["when"]
+		self.interval = configData["Logger"]["interval"]
+		self.backupCount = configData["Logger"]["backupCount"]
 		self.level = logging.INFO
 		self.formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 		# 确保日志目录存在
@@ -235,7 +238,6 @@ class LoggerManager:
 		# 初始化日志器
 		self.logger = logging.getLogger(self.loggerName)
 		self.logger.setLevel(self.level)
-
 		# 添加日志处理器
 		self.addHandlers()
 
@@ -276,3 +278,12 @@ class LoggerManager:
 				except ValueError:
 					continue
 
+
+def getYamlData(path):
+	with open(path, 'r', encoding='utf-8') as f:
+		configData = yaml.load(f.read(), Loader=yaml.FullLoader)
+		return configData
+
+
+configData = getYamlData('../config/config.yaml')  # 配置文件类
+# print(configData)

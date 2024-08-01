@@ -13,7 +13,7 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from Tools import logger, config_data
+from main.app import configData
 from models.gru import GRU
 import  warnings
 warnings.filterwarnings('ignore')
@@ -118,12 +118,12 @@ class EvaluateModel:
                 loss = criterion(prediction, true_label)
                 lossCpu = loss.cpu().numpy()  # 转换到CPU上进行索引操作
 
-                if lossCpu > config_data.gru_threshold:
+                if lossCpu > configData['EvalGru']['gru_threshold']:
                     countAbo += 1
                 countSum += 1
                 loss_list.append(lossCpu)
             raitoAbo = countAbo / countSum
-            if raitoAbo > config_data.gru_ratio:
+            if raitoAbo > configData['EvalGru']['ratio']:
                 state = '设备异常'
             else:
                 state = '设备正常'
