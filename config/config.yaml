@@ -31,19 +31,32 @@ ModelPara:
   # 异常告警线
   rsb30r1_abnormal_threshold:
 
-Postgresql:
-  #postgre 数据库参数
+OracleSql:
+  # 测试环境
+  # oracle数据库
+  host: 10.3.5.144
+  port: '1521'
   database: postgres
-  host: localhost
-  password: postgres
-  port: '5432'
-  username: postgres
+  username: SINEVA
+  password: sineva
+  servicename: pdb
+
+#OracleSql:
+#  # 生产环境
+#  # oracle数据库
+#  database: postgres
+#  host: localhost
+#  password: postgres
+#  port: '5432'
+#  username: postgres
 
 RabbitmqCommunicationTest:
   # 测试环境rabbitmq参数
   host: localhost
+  port: 5672
   userName: guest
   passWord: guest
-  port: 5672
-  queueName: testQueue
+  receiveQueue: testQueue
+
+
 
