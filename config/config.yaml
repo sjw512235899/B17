@@ -35,20 +35,23 @@ OracleSql:
   # 测试环境
   # oracle数据库
   host: 10.3.5.144
-  port: '1521'
-  database: postgres
+  port: 1521
   username: SINEVA
   password: sineva
-  servicename: pdb
+  servicename: SID
+#  sid: pdb
+
 
 #OracleSql:
 #  # 生产环境
 #  # oracle数据库
-#  database: postgres
-#  host: localhost
-#  password: postgres
-#  port: '5432'
-#  username: postgres
+#  host: 10.3.5.144
+#  port: 1521
+#  username: SINEVA
+#  password: sineva
+#  servicename: SID
+#  sid: pdb
+
 
 RabbitmqCommunicationTest:
   # 测试环境rabbitmq参数
@@ -57,6 +60,8 @@ RabbitmqCommunicationTest:
   userName: guest
   passWord: guest
   receiveQueue: testQueue
+  sendEqpAlarmQueue: eqpAlarmQueue
+  sendSysAlarmQueue: sysAlarmQueue
 
 
 

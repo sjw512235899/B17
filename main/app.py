@@ -17,8 +17,9 @@ import torch
 import yaml
 from flask import Flask
 from sqlalchemy.orm import sessionmaker, class_mapper, Session
-from Tools import LoggerManager, configData
-from sqlalchemypostgre import TableRSB30R1, TableRSB60R5, PredictionByPostgre, engine
+from main.rabbitconn import RabbitMQClientCl
+from main.sqloracle import engine
+from tools import LoggerManager, configData
 
 app = Flask(__name__)
 warnings.filterwarnings("ignore")
@@ -28,11 +29,26 @@ processes = []
 # process_queue = Queue()
 
 
-lock = threading.Lock()
 Session = sessionmaker(bind=engine)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-
 logger = LoggerManager().logger
+ReceiveQueue = RabbitMQClientCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
+	"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
+                                passWord=configData["RabbitmqCommunicationTest"]["passWord"],
+                                queueName=configData["RabbitmqCommunicationTest"]["receiveQueue"])
+
+
+class FlowManagerCl:
+	def __init__(self, dataBase, process, receiveMq, sendAlgMq, sendSysMq):
+		self.dataBase = dataBase
+		self.porcess = process
+		self.receiveMq = receiveMq
+		self.sendAlgMq = sendAlgMq
+		self.sendSysMq = sendSysMq
+
+	def startAlgFlow(self):
+		self.receiveMq.receive_messages()
+
 
 
 def tabToDf(tables):
@@ -63,39 +79,8 @@ def dfConvert(df, cols):
 	return df
 
 
-def insertDatabase(table_cols, loss, predict_state, feature_result):
-	insPost = PredictionByPostgre()
-	if table_cols:
-		# 获取第一条数据
-		first_record = table_cols[0]
-		insPost.devicename = first_record.devicename
-		insPost.thresholdset = str(configData['EvalGru']['gru_threshold'])
-		insPost.filename = first_record.filename
-		insPost.runtime = first_record.eventtime
-		insPost.thresholdrealtime = str(loss)
-		insPost.predictedstate = predict_state
-		if insPost.devicename == 'RSB30R1':
-			insPost.axisname = 'track'
-		else:
-			insPost.axisname = '焊钳'
-		insPost.speed_max = feature_result["speed_max"]
-		insPost.speed_rms = feature_result["speed_rms"]
-		insPost.speed_kur = feature_result["speed_kur"]
-		insPost.torque_max = feature_result['torque_max']
-		insPost.torque_rms = feature_result['torque_rms']
-		insPost.torque_kur = feature_result['torque_kur']
-		insPost.position_max = feature_result["position_max"]
-		insPost.position_rms = feature_result["position_rms"]
-		insPost.position_kur = feature_result["position_kur"]
-
-
-	else:
-		logger.error("table_cols is null")
-
-	return insPost
-
-
 def process_30R1(message):
+	# todo  根据不同的机器类型，选择不同的正样本
 	"""处理消息30R1的函数"""
 	device_name = message["deviceName"]
 	file_name = message["fileName"]
@@ -195,7 +180,6 @@ def process_60R5(message):
 
 
 def startProcess(function, message):
-	"""启动新进程执行给定的函数，但先检查队列是否已满"""
 	p = multiprocessing.Process(target=function, args=(message,))
 	p.start()
 
