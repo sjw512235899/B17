@@ -39,7 +39,7 @@ OracleSql:
   username: SINEVA
   password: sineva
   servicename: SID
-#  sid: pdb
+  sid: pdb
 
 
 #OracleSql:

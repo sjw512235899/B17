@@ -20,8 +20,9 @@ from flask import Flask
 from sqlalchemy.orm import sessionmaker
 from main.multiprocessmanager import MultiProcessManagerCl
 from main.rabbitconn import RabbitMQClientCl
-from main.sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable
+from main.sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable, ConnectionSql
 from tools import LoggerManager, configData
+
 
 app = Flask(__name__)
 warnings.filterwarnings("ignore")
@@ -60,13 +61,20 @@ class ReceiveMqCl(RabbitMQClientCl):
 		# 创建 Session 实例
 		session = Session()
 		# 查找TRACE文件
-		traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == mqData['traceTableName']).all()
-		print(traceData)
-		logger.info(f"[PID {os.getpid()}] get Trace file:{mqData['traceTableName']}")
-		# 查找 servodata文件
+		traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == mqData['dataId']).all()
+		"""dfTrace trace文件 df格式"""
+		dfTrace, dfTraceCols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)
+		# print(data_frame)
+		logger.info(f"[PID {os.getpid()}] get Trace file:{mqData['dataId']}")
+		# 查找 servodata 文件
 		DynamicTable = loadTable(mqData['servoTableName'])
 		servoData = session.query(DynamicTable).all()
+		"""dfServo servo文件 df格式"""
+		dfServo, dfServoCols = ConnectionSql.tabToDf(servoData, DynamicTable)
+		print(dfServo)
+		logger.info(f"[PID {os.getpid()}] get Servo file:{mqData['servoTableName']}")
 		# todo 送入算法
+
 		pass
 	# 返回给rabbitmq
 

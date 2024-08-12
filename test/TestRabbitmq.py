@@ -40,7 +40,7 @@ if __name__ == '__main__':
 		"id": "TASK ID",
 		"dataId": "111.txt",
 		"eqpName": "device name",
-		"servoTableName": "servo tablename",
+		"servoTableName": "pdm_eqp_servo_7aews01",
 		"traceTableName": "trace tablename",
 		"algo": [
 			{

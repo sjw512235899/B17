@@ -9,7 +9,6 @@ import logging
 import os
 from datetime import datetime, timedelta
 from logging.handlers import TimedRotatingFileHandler
-
 import yaml
 
 currentRoot = os.path.dirname(__file__)
@@ -277,8 +276,6 @@ class LoggerManager:
 						print(f"Deleted old log file: {filename}")
 				except ValueError:
 					continue
-
-
 
 
 def getYamlData(path):

@@ -5,57 +5,52 @@
 # @ProjectName :PyCharm
 # @File    : connoracle.py
 # @Description
+import cx_Oracle as oracle
 
-import cx_Oracle
-# cx_Oracle.init_oracle_client(lib_dir=r"D:\SoftWare\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2")
 #
-# dsn = cx_Oracle.makedsn('10.3.5.144', '1521', service_name='SID')
-# connection = cx_Oracle.connect(user='SINEVA', password='sineva', dsn=dsn)
-
-# import cx_Oracle
-
-
-# if __name__ == "__main__":
-#     con = cx_Oracle.connect('SINEVA', 'sineva', '10.3.5.144:1521/SID')  # 创建连接
-#     cursor = con.cursor()  # 创建游标
-#     cursor.execute("select * from PDB_EQP_TRACE")  # 执行sql语句
-#     data = cursor.fetchone()  # 获取一条数据
-#     print(data)  # 打印数据
-#     cursor.close()  # 关闭游标
-#     con.close()  # 关闭数据库连接
-import oracledb
-
-# 定义连接字符串
-dsn = oracledb.makedsn("10.3.5.144", 1521, service_name="SID")
-
-# 用户名和密码
-username = "SINEVA"
-password = "sineva"
-
-try:
-    # 建立连接
-    connection = oracledb.connect(user=username, password=password, dsn=dsn)
-
-    # 创建游标
-    cursor = connection.cursor()
-
-    # 执行 SQL 查询
-    cursor.execute("SELECT * FROM PDM_EQP_TRACE")
-
-    # 获取查询结果
-    rows = cursor.fetchall()
-
-    # 输出查询结果
-    for row in rows:
-        print(row)
-
-except oracledb.DatabaseError as e:
-    error, = e.args
-    print(f"Error occurred: {error.message}")
+# def main():
+# 	# cx_Oracle.connect("用户名 /  密码@ Oracle服务器IP  /  Oracle的SERVICE_NAME")
+# 	db = oracle.connect('SINEVA/sineva@10.3.5.144:1521/pdb')  # 换成自己远程要连的库
+# 	c = db.cursor()  # 获取cursor
+# 	x = c.execute("SELECT * FROM PDM_EQP_TRACE")  # 使用cursor进行各种查询操作
 #
-# finally:
-#     # 关闭游标和连接
-#     if cursor:
-#         cursor.close()
-#     if connection:
-#         connection.close()
+# 	rows = c.fetchall()
+# 	for row in rows:
+# 		for v in row:
+# 			print(v)
+# 	c.close()  # 关闭cursor
+# 	db.close()  # 关闭连接
+#
+#
+# if __name__ == '__main__':
+# 	main()
+
+
+"""  """
+import pandas as pd
+import cx_Oracle as cx
+from sqlalchemy import create_engine
+
+
+import pandas as pd
+import cx_Oracle as cx
+from sqlalchemy import create_engine
+
+
+def visitOracle(sql):
+    # 数据库连接信息
+    dsn_tns = cx.makedsn('10.3.5.144', '1521', service_name='pdb')
+    conn = f'oracle+cx_oracle://{"SINEVA"}:{"sineva"}@{dsn_tns}'
+    # 创建数据库引擎
+    engine = create_engine(conn)
+    # 使用pandas的read_sql_query方法执行查询并获取结果
+    df = pd.read_sql_query(sql, con=engine)
+    # 关闭数据库连接
+    engine.dispose()
+    return df
+
+
+# 诊疗记录
+sql = "SELECT * FROM PDM_EQP_TRACE"
+df = visitOracle(sql)
+print(df)
