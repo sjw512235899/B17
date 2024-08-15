@@ -33,7 +33,7 @@ class RabbitMQClientCl:
 		                                       ))
 		self.connection = pika.BlockingConnection(parameters)
 		self.channel = self.connection.channel()
-		self.channel.queue_declare(queue=self.queueName)
+		self.channel.queue_declare(queue=self.queueName, durable=True)#默认是False，但是后端那边是True。防止消息没消费丢失。
 
 	def send_message(self, message):
 		if not isinstance(message, str):

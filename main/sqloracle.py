@@ -13,12 +13,12 @@ import pandas as pd
 from sqlalchemy import Column, String, Integer, DateTime, create_engine, Double, MetaData, inspect
 from sqlalchemy.orm import declarative_base, session, mapper, sessionmaker, class_mapper,registry
 from sqlalchemy.exc import NoSuchTableError
-from main.tools import configData
+from tools import configData
 from sqlalchemy import create_engine, MetaData, Table, select
 import cx_Oracle as cx
 
-cx.init_oracle_client(lib_dir=r"D:\SoftWare\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2")
 
+cx.init_oracle_client(lib_dir=r"D:\Install\instantclient-basic-windows.x64-11.2.0.4.0\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2")
 
 # connectionString = (f'oracle+cx_oracle://{configData["OracleSql"]["username"]}:{configData["OracleSql"]["password"]}'
 #                     f'@{configData["OracleSql"]["host"]}/{configData["OracleSql"]["servicename"]}')
@@ -49,7 +49,7 @@ class ConnectionSql:
 	    :param tables: 从数据库读出来的表
 	    :return: df
 	    """
-		# 获取TableRSB30R1类的所有列名
+		# 获取所有列名
 		columns = [c.key for c in class_mapper(sqlCl).columns]
 		# 将查询结果转换为字典列表
 		data = [row.__dict__ for row in tables]

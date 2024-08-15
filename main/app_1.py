@@ -5,30 +5,31 @@
 # @ProjectName :PyCharm
 # @File    : app_1.py
 # @Description :
-
-import atexit
-import json
-import multiprocessing
 import os
-import threading
-import warnings
-import pandas as pd
 import pika
-# import torch
 import yaml
+import time
+import json
+import atexit
+import warnings
+import threading
+import pandas as pd
+import multiprocessing
 from flask import Flask
+from datetime import datetime
+from models.pdm import MyHandler
 from sqlalchemy.orm import sessionmaker
-from main.multiprocessmanager import MultiProcessManagerCl
-from main.rabbitconn import RabbitMQClientCl
-from main.sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable, ConnectionSql
+from rabbitconn import RabbitMQClientCl
 from tools import LoggerManager, configData
+from multiprocessmanager import MultiProcessManagerCl
+from sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable, ConnectionSql
+
 
 
 app = Flask(__name__)
 warnings.filterwarnings("ignore")
 Session = sessionmaker(bind=engine)
 
-# device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 logger = LoggerManager().logger
 MultiProcessManager = MultiProcessManagerCl()
 
@@ -44,6 +45,14 @@ def cleanupProcesses():
 
 
 class ReceiveMqCl(RabbitMQClientCl):
+
+
+	@staticmethod
+	def get_all_config(config, device_name):
+		# 根据传入的device_name获取设备配置
+		device_config = next((device for device in config['devices'] if device['device_name'] == device_name), None)
+
+		return device_config
 	@staticmethod
 	def handleMessage(body):
 		# todo 在这里接收到消息
@@ -64,26 +73,80 @@ class ReceiveMqCl(RabbitMQClientCl):
 		traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == mqData['dataId']).all()
 		"""dfTrace trace文件 df格式"""
 		dfTrace, dfTraceCols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)
-		# print(data_frame)
+		dfTrace['SPEED_RATIO'] = pd.to_numeric(dfTrace['SPEED_RATIO'], errors='coerce')
+		robot_speed = dfTrace['SPEED_RATIO'].mean(skipna=False)
+		print('this is Trace', dfTrace)
+
 		logger.info(f"[PID {os.getpid()}] get Trace file:{mqData['dataId']}")
 		# 查找 servodata 文件
 		DynamicTable = loadTable(mqData['servoTableName'])
 		servoData = session.query(DynamicTable).all()
 		"""dfServo servo文件 df格式"""
 		dfServo, dfServoCols = ConnectionSql.tabToDf(servoData, DynamicTable)
-		print(dfServo)
-		logger.info(f"[PID {os.getpid()}] get Servo file:{mqData['servoTableName']}")
-		# todo 送入算法
+		print('this is Servodata', dfServo)
 
-		pass
-	# 返回给rabbitmq
+		# 创建MyHandler实例并传入配置信息
+		columns_list = ['Time', 'PositionError_RR', 'Speed_RR', 'PositionError_RL', 'Speed_RL',
+						'PositionError_Z1', 'Speed_Z1', 'PositionError_TH', 'Speed_TH',
+						'PositionError_X', 'Speed_X', 'PositionError_Z2', 'Speed_Z2',
+						'Torque_RR', 'Torque_RL', 'Torque_Z1', 'Torque_TH', 'Torque_X', 'Torque_Z2']
+		selected_df = dfServo[['time', 'rr_pd', 'rr_s', 'rl_pd', 'rl_s','z1_pd', 'z1_s','th_pd', 'th_s', 'x_pd', 'x_s','z2_pd', 'z2_s','rr_t','rl_t','z1_t','th_t','x_t','z2_t']].copy()
+
+		selected_df.columns = columns_list
+		numeric_columns = [col for col in selected_df.columns if col != 'Time']
+		selected_df[numeric_columns] = selected_df[numeric_columns].apply(pd.to_numeric, errors='coerce')
+		selected_df.set_index('Time', inplace=True)
+
+		device_name = 'IN01'
+		device_config = next((device for device in configData['devices'] if device['device_name'] == device_name), None)
+		start_time = time.time()
+		handler = MyHandler(device_config)
+		prediction = handler.on_created(selected_df, robot_speed)
+		print('this is result', prediction)
+		logger.info(f"[PID {os.getpid()}] get Servo file:{mqData['servoTableName']}")
+		end_time = time.time()
+		# 将时间戳转换为datetime对象
+		start_datetime = datetime.fromtimestamp(start_time)
+		end_datetime = datetime.fromtimestamp(end_time)
+
+		# 格式化为年月日时分秒毫秒的字符串
+		start_time_str = start_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
+		end_time_str = end_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
+
+
+		max_result = max(item['result'] for item in prediction)
+		# 合并预测结果与原始消息
+		# 构造新的消息格式
+		message = {
+			"id": mqData["id"],  # 消息传过来的
+			"state": "finished",  # 算法是否正常或异常完成
+			"dataId": mqData["dataId"],  # 消息传过来的
+			"eqpName": mqData["eqpName"],  # 消息传过来的
+			"executor": "AIgoSvr-01",  # 默认值
+			"startTime": start_time_str,  # 算法开始执行时间
+			"endTime": end_time_str,  # 算法处理完成时间
+			"result": max_result,  # 整台设备，跟下面保持一致：0，1，2
+			"algo": prediction  # 结果列表
+		}
+
+
+		# 创建 RabbitMQClientCl 实例
+		send_client = RabbitMQClientCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
+			"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
+									   passWord=configData["RabbitmqCommunicationTest"]["passWord"],
+									   queueName=configData["RabbitmqCommunicationTest"]["sendEqpAlarmQueue"])
+
+		# 使用实例调用 send_message 方法
+		print('this is message', message)
+		send_client.send_message(json.dumps(message))
+
 
 
 if __name__ == '__main__':
 	ReceiveQueue = ReceiveMqCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
 		"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
 	                           passWord=configData["RabbitmqCommunicationTest"]["passWord"],
-	                           queueName=configData["RabbitmqCommunicationTest"]["receiveQueue"])
+	                           queueName=configData["RabbitmqCommunicationTest"]["receiveQueue"] )
 	# 设备发生故障告警队列
 	SendEqpAlarmQueue = ReceiveMqCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
 		"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
