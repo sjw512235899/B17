@@ -24,8 +24,6 @@ from tools import LoggerManager, configData
 from multiprocessmanager import MultiProcessManagerCl
 from sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable, ConnectionSql
 
-
-
 app = Flask(__name__)
 warnings.filterwarnings("ignore")
 Session = sessionmaker(bind=engine)
@@ -46,13 +44,13 @@ def cleanupProcesses():
 
 class ReceiveMqCl(RabbitMQClientCl):
 
-
 	@staticmethod
 	def get_all_config(config, device_name):
 		# 根据传入的device_name获取设备配置
 		device_config = next((device for device in config['devices'] if device['device_name'] == device_name), None)
 
 		return device_config
+
 	@staticmethod
 	def handleMessage(body):
 		# todo 在这里接收到消息
@@ -87,10 +85,12 @@ class ReceiveMqCl(RabbitMQClientCl):
 
 		# 创建MyHandler实例并传入配置信息
 		columns_list = ['Time', 'PositionError_RR', 'Speed_RR', 'PositionError_RL', 'Speed_RL',
-						'PositionError_Z1', 'Speed_Z1', 'PositionError_TH', 'Speed_TH',
-						'PositionError_X', 'Speed_X', 'PositionError_Z2', 'Speed_Z2',
-						'Torque_RR', 'Torque_RL', 'Torque_Z1', 'Torque_TH', 'Torque_X', 'Torque_Z2']
-		selected_df = dfServo[['time', 'rr_pd', 'rr_s', 'rl_pd', 'rl_s','z1_pd', 'z1_s','th_pd', 'th_s', 'x_pd', 'x_s','z2_pd', 'z2_s','rr_t','rl_t','z1_t','th_t','x_t','z2_t']].copy()
+		                'PositionError_Z1', 'Speed_Z1', 'PositionError_TH', 'Speed_TH',
+		                'PositionError_X', 'Speed_X', 'PositionError_Z2', 'Speed_Z2',
+		                'Torque_RR', 'Torque_RL', 'Torque_Z1', 'Torque_TH', 'Torque_X', 'Torque_Z2']
+		selected_df = dfServo[
+			['time', 'rr_pd', 'rr_s', 'rl_pd', 'rl_s', 'z1_pd', 'z1_s', 'th_pd', 'th_s', 'x_pd', 'x_s', 'z2_pd', 'z2_s',
+			 'rr_t', 'rl_t', 'z1_t', 'th_t', 'x_t', 'z2_t']].copy()
 
 		selected_df.columns = columns_list
 		numeric_columns = [col for col in selected_df.columns if col != 'Time']
@@ -113,7 +113,6 @@ class ReceiveMqCl(RabbitMQClientCl):
 		start_time_str = start_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
 		end_time_str = end_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
 
-
 		max_result = max(item['result'] for item in prediction)
 		# 合并预测结果与原始消息
 		# 构造新的消息格式
@@ -129,29 +128,27 @@ class ReceiveMqCl(RabbitMQClientCl):
 			"algo": prediction  # 结果列表
 		}
 
-
 		# 创建 RabbitMQClientCl 实例
 		send_client = RabbitMQClientCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
 			"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
-									   passWord=configData["RabbitmqCommunicationTest"]["passWord"],
-									   queueName=configData["RabbitmqCommunicationTest"]["sendEqpAlarmQueue"])
+		                               passWord=configData["RabbitmqCommunicationTest"]["passWord"],
+		                               queueName=configData["RabbitmqCommunicationTest"]["sendEqpAlarmQueue"])
 
 		# 使用实例调用 send_message 方法
 		print('this is message', message)
 		send_client.send_message(json.dumps(message))
 
 
-
 if __name__ == '__main__':
 	ReceiveQueue = ReceiveMqCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
 		"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
 	                           passWord=configData["RabbitmqCommunicationTest"]["passWord"],
-	                           queueName=configData["RabbitmqCommunicationTest"]["receiveQueue"] )
+	                           queueName=configData["RabbitmqCommunicationTest"]["receiveQueue"])
 	# 设备发生故障告警队列
 	SendEqpAlarmQueue = ReceiveMqCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
 		"RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
-	                           passWord=configData["RabbitmqCommunicationTest"]["passWord"],
-	                           queueName=configData["RabbitmqCommunicationTest"]["sendEqpAlarmQueue"])
+	                                passWord=configData["RabbitmqCommunicationTest"]["passWord"],
+	                                queueName=configData["RabbitmqCommunicationTest"]["sendEqpAlarmQueue"])
 
 	# 算法发生异常告警队列
 	SendSysAlarmQueue = ReceiveMqCl(host=configData["RabbitmqCommunicationTest"]["host"], port=configData[
