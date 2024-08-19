@@ -2,8 +2,8 @@ import os
 import time
 import json
 import yaml
-# import torch
-# import psycopg2
+import torch
+import psycopg2
 import scipy.stats
 import numpy as np
 import pandas as pd
