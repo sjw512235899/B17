@@ -2,8 +2,8 @@ import os
 import time
 import json
 import yaml
-import torch
-import psycopg2
+# import torch
+# import psycopg2
 import scipy.stats
 import numpy as np
 import pandas as pd
@@ -11,7 +11,7 @@ from datetime import datetime
 from main.tools import configData
 
 
-class MyHandler():
+class MyHandler:
 	def __init__(self, device_config):
 		super(MyHandler, self).__init__()
 		self.device_name = device_config.get('device_name')

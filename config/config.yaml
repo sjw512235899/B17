@@ -58,6 +58,11 @@ Logger:
   loggerPrefix: PDMLOG
   when: midnight
 
+OracleClient:
+  positionwj: 'D:\SoftWare\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2'
+  positionzjj: 'D:\Install\instantclient-basic-windows.x64-11.2.0.4.0\instantclient-basic-windows.x64-11.2.0.4.0"
+	        r"\instantclient_11_2'
+  positiondeploy:
 
 OracleSql:
   # 测试环境
@@ -73,10 +78,15 @@ OracleSql:
 RabbitmqCommunicationTest:
   # 测试环境rabbitmq参数
   #host: 60.204.198.85 sineva
-  host: 60.204.198.85
+#  host: 60.204.198.85  #yurl
+#  port: 5672
+#  userName: sineva
+#  passWord: sineva
+
+  host: localhost
   port: 5672
-  userName: sineva
-  passWord: sineva
+  userName: guest
+  passWord: guest
   receiveQueue: diagnose_task_to_algorithm
   sendEqpAlarmQueue: diagnose_result_to_server
   sendSysAlarmQueue: system_alarm_to_server

@@ -6,22 +6,16 @@
 # @File    : sqloracle.py
 # @Description :  数据库 文件
 
-
-import datetime
-
 import pandas as pd
 from sqlalchemy import Column, String, Integer, DateTime, create_engine, Double, MetaData, inspect
-from sqlalchemy.orm import declarative_base, session, mapper, sessionmaker, class_mapper,registry
+from sqlalchemy.orm import declarative_base, session, mapper, sessionmaker, class_mapper, registry
 from sqlalchemy.exc import NoSuchTableError
 from tools import configData
 from sqlalchemy import create_engine, MetaData, Table, select
 import cx_Oracle as cx
 
-
-cx.init_oracle_client(lib_dir=r"D:\Install\instantclient-basic-windows.x64-11.2.0.4.0\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2")
-
-# connectionString = (f'oracle+cx_oracle://{configData["OracleSql"]["username"]}:{configData["OracleSql"]["password"]}'
-#                     f'@{configData["OracleSql"]["host"]}/{configData["OracleSql"]["servicename"]}')
+cx.init_oracle_client(
+	lib_dir=configData['OracleClient']['positionwj'])
 
 
 class ConnectionSql:
@@ -131,28 +125,36 @@ def loadTable(tableName):
 	metadata = MetaData()
 	mapper_registry = registry()
 	try:
+		# 检查表是否存在
 		inspector = inspect(engine)
 		tables = inspector.get_table_names()
-		# print(f"数据库中所有表名: {tables}")
-		# 动态创建表
-		dynamicTable = Table(tableName, metadata, autoload_with=engine, extend_existing=True)
-		# 映射类到表
-		mapper_registry.map_imperatively(PdmEqpServo, dynamicTable)
+		print(f"数据库中所有表名: {tables}")
+		if tableName in tables:
+			# 反射表名
+			metadata.reflect(bind=engine, only=[tableName], extend_existing=True, case_sensitive=True)
+			# 获取反射后的表对象
+			dynamicTable = metadata.tables[tableName]
 
-		return PdmEqpServo
+			for column in dynamicTable.columns:
+				print(column.name)
+		# # 动态创建表
+		# dynamicTable = Table(tableName, metadata, autoload_with=engine, extend_existing=True)
+		# # 映射类到表
+		# mapper_registry.map_imperatively(PdmEqpServo, dynamicTable)
+		#
+		# return PdmEqpServo
+			return dynamicTable
 
 	except NoSuchTableError:
 		print(f"表 {tableName} 不存在于数据库中。")
-
 		return None
 
 
-if __name__ == '__main__':
-	pass
-# Session = sessionmaker(bind=engine)
-# session = Session()
-# traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == '111.txt').all()
-# # traceData = session.query(PdmEqpTrace).all()
-# print(traceData)
-# data_frame, table_cols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)  # 表转换成df
-# print(data_frame)
+# if __name__ == '__main__':
+	# Session = sessionmaker(bind=engine)
+	# session = Session()
+	# traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == '111.txt').all()
+	# # traceData = session.query(PdmEqpTrace).all()
+	# print(traceData)
+	# data_frame, table_cols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)  # 表转换成df
+	# print(data_frame)

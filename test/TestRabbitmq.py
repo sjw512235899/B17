@@ -14,12 +14,12 @@ from main.rabbitconn import RabbitMQClientCl
 if __name__ == '__main__':
 	# host = 'localhost'  # RabbitMQ服务器地址
 	# queue_name = 'testQueue'  # 队列名称
-	client = RabbitMQClientCl(host='localhost', port=5672, userName="guest", passWord="guest", queueName="testQueue")
+	client = RabbitMQClientCl(host='localhost', port=5672, userName="guest", passWord="guest", queueName="diagnose_task_to_algorithm")
 	# 消息内容
 	message = {
 		"id": "TASK ID",
 		"dataId": "8c0866ea05034644bb529045aa0e711b",
-		"eqpName": "device name",
+		"eqpName": "IN01",
 		"servoTableName": "pdm_eqp_servo_7aews01",
 		"traceTableName": "PDM_EQP_TRACE",
 		"algo": [

@@ -46,11 +46,16 @@ class RabbitMQClientCl:
 
 	def receive_messages(self, callback):
 		def onRequestWrapper(ch, method, props, body):
-			return self.on_request(ch, method, props, body, callback)
+			try:
+				response = callback(body)
+				ch.basic_ack(delivery_tag=method.delivery_tag)  # 显式确认消息
+			except Exception as e:
+				print(f"Error processing message: {e}")
+				ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)  # 如果出错则拒绝消息，不重新排队
 
-		self.channel.basic_qos(prefetch_count=1)  # 设置qos为1，消费者一次只能接收一条消息。这样可以防止在处理一条消息时接收到另一条消息
-		self.channel.basic_consume(queue=self.queueName,  # 开始消费来自 self.queue_name 队列的消息
-		                           on_message_callback=onRequestWrapper)  # on_message_callback参数设置为内部函数on_request
+		self.channel.basic_qos(prefetch_count=1)  # 设置qos为1，消费者一次只能接收一条消息
+		self.channel.basic_consume(queue=self.queueName,
+		                           on_message_callback=onRequestWrapper)
 		print(" [*] Waiting for messages. To exit press CTRL+C")
 		self.channel.start_consuming()  # 启动消费者，开始监听队列并处理消息
 

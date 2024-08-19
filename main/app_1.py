@@ -27,7 +27,6 @@ from sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable, ConnectionSql
 app = Flask(__name__)
 warnings.filterwarnings("ignore")
 Session = sessionmaker(bind=engine)
-
 logger = LoggerManager().logger
 MultiProcessManager = MultiProcessManagerCl()
 
@@ -53,7 +52,6 @@ class ReceiveMqCl(RabbitMQClientCl):
 
 	@staticmethod
 	def handleMessage(body):
-		# todo 在这里接收到消息
 		print(f"received:{body.decode('utf-8')}")
 		mqData = json.loads(body.decode())
 		MultiProcessManager.addAndStartProcess(ReceiveMqCl.processData, mqData)
@@ -97,8 +95,8 @@ class ReceiveMqCl(RabbitMQClientCl):
 		selected_df[numeric_columns] = selected_df[numeric_columns].apply(pd.to_numeric, errors='coerce')
 		selected_df.set_index('Time', inplace=True)
 
-		device_name = 'IN01'
-		device_config = next((device for device in configData['devices'] if device['device_name'] == device_name), None)
+		# device_name = 'IN01'
+		device_config = next((device for device in configData['devices'] if device['device_name'] == mqData["eqpName"]), None)
 		start_time = time.time()
 		handler = MyHandler(device_config)
 		prediction = handler.on_created(selected_df, robot_speed)

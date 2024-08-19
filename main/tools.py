@@ -285,4 +285,4 @@ def getYamlData(path):
 
 
 configData = getYamlData('../config/config.yaml')  # 配置文件类
-print(configData)
+# print(configData)
