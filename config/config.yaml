@@ -60,8 +60,7 @@ Logger:
 
 OracleClient:
   positionwj: 'D:\SoftWare\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2'
-  positionzjj: 'D:\Install\instantclient-basic-windows.x64-11.2.0.4.0\instantclient-basic-windows.x64-11.2.0.4.0"
-	        r"\instantclient_11_2'
+  positionzjj: 'D:\Install\instantclient-basic-windows.x64-11.2.0.4.0\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2'
   positiondeploy:
 
 OracleSql:

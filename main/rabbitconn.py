@@ -34,7 +34,8 @@ class RabbitMQClientCl:
 		self.connection = pika.BlockingConnection(parameters)
 		self.channel = self.connection.channel()
 		# 默认是False，但是后端那边是True。防止消息没消费丢失。
-		self.channel.queue_declare(queue=self.queueName, durable=True)
+		#self.channel.queue_declare(queue=self.queueName, durable=True)
+		self.channel.queue_declare(queue=self.queueName)
 
 	def send_message(self, message):
 		if not isinstance(message, str):
@@ -42,7 +43,7 @@ class RabbitMQClientCl:
 		self.channel.basic_publish(exchange='',
 		                           routing_key=self.queueName,
 		                           body=message)
-		print(f" Sent '{message}'")
+		print(f" Send '{message}'")
 
 	def receive_messages(self, callback):
 		def onRequestWrapper(ch, method, props, body):

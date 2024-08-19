@@ -66,12 +66,16 @@ class ReceiveMqCl(RabbitMQClientCl):
 		# 创建 Session 实例
 		session = Session()
 		# 查找TRACE文件
-		traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == mqData['dataId']).all()
-		"""dfTrace trace文件 df格式"""
-		dfTrace, dfTraceCols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)
-		dfTrace['SPEED_RATIO'] = pd.to_numeric(dfTrace['SPEED_RATIO'], errors='coerce')
-		robot_speed = dfTrace['SPEED_RATIO'].mean(skipna=False)
-		print('this is Trace', dfTrace)
+		try:
+			traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == mqData['dataId']).all()
+			"dfTrace trace文件 df格式"""
+			dfTrace, dfTraceCols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)
+			dfTrace['SPEED_RATIO'] = pd.to_numeric(dfTrace['SPEED_RATIO'], errors='coerce')
+			robot_speed = dfTrace['SPEED_RATIO'].mean(skipna=False)
+			print('this is Trace', dfTrace)
+		except:
+			print("traceData 报错")
+		""
 
 		logger.info(f"[PID {os.getpid()}] get Trace file:{mqData['dataId']}")
 		# 查找 servodata 文件
@@ -87,8 +91,8 @@ class ReceiveMqCl(RabbitMQClientCl):
 		                'PositionError_X', 'Speed_X', 'PositionError_Z2', 'Speed_Z2',
 		                'Torque_RR', 'Torque_RL', 'Torque_Z1', 'Torque_TH', 'Torque_X', 'Torque_Z2']
 		selected_df = dfServo[
-			['time', 'rr_pd', 'rr_s', 'rl_pd', 'rl_s', 'z1_pd', 'z1_s', 'th_pd', 'th_s', 'x_pd', 'x_s', 'z2_pd', 'z2_s',
-			 'rr_t', 'rl_t', 'z1_t', 'th_t', 'x_t', 'z2_t']].copy()
+			['TIME', 'RR_PD', 'RR_S', 'RL_PD', 'RL_S', 'Z1_PD', 'Z1_S', 'TH_PD', 'TH_S', 'X_PD', 'X_S', 'Z2_PD', 'Z2_S',
+			 'RR_T', 'RL_T', 'Z1_T', 'TH_T', 'X_T', 'Z2_T']].copy()
 
 		selected_df.columns = columns_list
 		numeric_columns = [col for col in selected_df.columns if col != 'Time']

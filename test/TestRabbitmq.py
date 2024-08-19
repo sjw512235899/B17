@@ -20,7 +20,7 @@ if __name__ == '__main__':
 		"id": "TASK ID",
 		"dataId": "8c0866ea05034644bb529045aa0e711b",
 		"eqpName": "IN01",
-		"servoTableName": "pdm_eqp_servo_7aews01",
+		"servoTableName": "PDM_EQP_SERVO_7AEWS01",
 		"traceTableName": "PDM_EQP_TRACE",
 		"algo": [
 			{
