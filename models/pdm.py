@@ -20,9 +20,10 @@ class MyHandler:
 		self.threshold = device_config['threshold_max']
 		self.threshold_axis = device_config['threshold_axis']
 
-	def on_created(self, df_servodata, robot_speed):
+	def on_created(self, df_origin, robot_speed):
 
 		scale = robot_speed / 100
+		df_servodata = self.datacovert(df_origin)
 
 		positive_x = self.matrix_normalization(self.positive_vectors[0] * scale)
 		positive_th = self.matrix_normalization(self.positive_vectors[1] * scale)
@@ -172,6 +173,22 @@ class MyHandler:
 			return 1 - similarity
 		else:
 			raise ValueError("无效的距离类型!支持的类型: 'euclidean', 'manhattan', 'mse', 'cosine'")
+	@staticmethod
+	def datacovert(data):
+
+		columns_list = ['Time', 'PositionError_RR', 'Speed_RR', 'PositionError_RL', 'Speed_RL',
+							'PositionError_Z1', 'Speed_Z1', 'PositionError_TH', 'Speed_TH',
+							'PositionError_X', 'Speed_X', 'PositionError_Z2', 'Speed_Z2',
+							'Torque_RR', 'Torque_RL', 'Torque_Z1', 'Torque_TH', 'Torque_X', 'Torque_Z2']
+		selected_df = data[
+				['TIME', 'RR_PD', 'RR_S', 'RL_PD', 'RL_S', 'Z1_PD', 'Z1_S', 'TH_PD', 'TH_S', 'X_PD', 'X_S', 'Z2_PD',
+				 'Z2_S','RR_T', 'RL_T', 'Z1_T', 'TH_T', 'X_T', 'Z2_T']].copy()
+
+		selected_df.columns = columns_list
+		numeric_columns = [col for col in selected_df.columns if col != 'Time']
+		selected_df[numeric_columns] = selected_df[numeric_columns].apply(pd.to_numeric, errors='coerce')
+		selected_df.set_index('Time', inplace=True)
+		return selected_df
 
 
 if __name__ == '__main__':
@@ -226,7 +243,7 @@ if __name__ == '__main__':
 	# 测试文件
 	data_path = r"D:\Jupyter\10.B17\start\code\test_pmb/FPHT02-OVEN-RB1+ServoData_00_20240318_025041_1201240601_1201240801_8c0866ea05034644bb529045aa0e711b.txt"
 	trace_file_path = r"D:\Jupyter\10.B17\start\code\test_pmbo/#FPHT02-OVEN-RB1+Trace.csv"
-	device_name = 'IN01'
+	device_name = '7AEWS01'
 	data_origin = dataload(data_path)  #读取到原文件dataframe
 	servodata_name = os.path.basename(data_path)
 	trace_data = search_trace(servodata_name[-36: -4], trace_file_path)  #读取到trace文件
@@ -240,7 +257,7 @@ if __name__ == '__main__':
 		return device_config
 
 
-	# 使用列表推导式查找字典中 device_name 为 'IN01' 的字典项
+	# 使用列表推导式查找字典中 device_name 为 '7AEWS01' 的字典项
 	device_config = get_all_config(configData, device_name)
 
 	# 创建MyHandler实例并传入配置信息

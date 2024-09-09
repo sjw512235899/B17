@@ -19,7 +19,7 @@ if __name__ == '__main__':
 	message = {
 		"id": "TASK ID",
 		"dataId": "8c0866ea05034644bb529045aa0e711b",
-		"eqpName": "IN01",
+		"eqpName": "7AEWS01",
 		"servoTableName": "PDM_EQP_SERVO_7AEWS01",
 		"traceTableName": "PDM_EQP_TRACE",
 		"algo": [

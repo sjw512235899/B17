@@ -1,11 +1,11 @@
 devices:
-  - device_name: IN01
-    positive_vector_x: ../config/IN01/positive_x.npy
-    positive_vector_th: ../config/IN01/positive_th.npy
-    positive_vector_rr: ../config/IN01/positive_rr.npy
-    positive_vector_rl: ../config/IN01/positive_rl.npy
-    positive_vector_z1: ../config/IN01/positive_z1.npy
-    positive_vector_z2: ../config/IN01/positive_z2.npy
+  - device_name: 7AEWS01
+    positive_vector_x: ../config/7AEWS01/positive_x.npy
+    positive_vector_th: ../config/7AEWS01/positive_th.npy
+    positive_vector_rr: ../config/7AEWS01/positive_rr.npy
+    positive_vector_rl: ../config/7AEWS01/positive_rl.npy
+    positive_vector_z1: ../config/7AEWS01/positive_z1.npy
+    positive_vector_z2: ../config/7AEWS01/positive_z2.npy
     threshold_min: 0.5
     threshold_max: 1.0
     threshold_axis:
@@ -77,15 +77,15 @@ OracleSql:
 RabbitmqCommunicationTest:
   # 测试环境rabbitmq参数
   #host: 60.204.198.85 sineva
-#  host: 60.204.198.85  #yurl
-#  port: 5672
-#  userName: sineva
-#  passWord: sineva
+  host: 112.124.12.248  #yurl
+  port: 5162
+  userName: sineva
+  passWord: sineva
 
-  host: localhost
-  port: 5672
-  userName: guest
-  passWord: guest
+#  host: localhost
+#  port: 5672
+#  userName: guest
+#  passWord: guest
   receiveQueue: diagnose_task_to_algorithm
   sendEqpAlarmQueue: diagnose_result_to_server
   sendSysAlarmQueue: system_alarm_to_server
