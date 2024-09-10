@@ -13,6 +13,11 @@ import json
 
 
 class RabbitMQClientCl:
+	"""
+	功能：创建Rabbit连接
+	详情：
+	:return:
+	"""
 	def __init__(self, host, port, userName, passWord, queueName):
 		self.host = host
 		self.port = port
@@ -26,25 +31,29 @@ class RabbitMQClientCl:
 		self._connect()
 
 	def _connect(self):
-		parameters = pika.ConnectionParameters(host=self.host, port=self.port, virtual_host='/', heartbeat=0,
-		                                       credentials=pika.PlainCredentials(
-			                                       username=self.userName,
-			                                       password=self.passWord
-		                                       ))
+		parameters = pika.ConnectionParameters(host=self.host, port=self.port, virtual_host='/', heartbeat=0, credentials=pika.PlainCredentials(username=self.userName, password=self.passWord))
 		self.connection = pika.BlockingConnection(parameters)
 		self.channel = self.connection.channel()
 		# 默认是False，但是后端那边是True。防止消息没消费丢失。
 		self.channel.queue_declare(queue=self.queueName, durable=True)
 		#self.channel.queue_declare(queue=self.queueName)
 
+	"""
+	功能：通过Mq发送消息
+	详情：
+	:return:
+	"""
 	def send_message(self, message):
 		if not isinstance(message, str):
 			message = json.dumps(message)
-		self.channel.basic_publish(exchange='',
-		                           routing_key=self.queueName,
-		                           body=message)
+		self.channel.basic_publish(exchange='', routing_key=self.queueName, body=message)
 		print(f" Send '{message}'")
 
+	"""
+	功能：接收Mq消息
+	详情：
+	:return:
+	"""
 	def receive_messages(self, callback):
 		def onRequestWrapper(ch, method, props, body):
 			try:
@@ -55,10 +64,11 @@ class RabbitMQClientCl:
 				ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)  # 如果出错则拒绝消息，不重新排队
 
 		self.channel.basic_qos(prefetch_count=1)  # 设置qos为1，消费者一次只能接收一条消息
-		self.channel.basic_consume(queue=self.queueName,
-		                           on_message_callback=onRequestWrapper)
-		print(" [*] Waiting for messages. To exit press CTRL+C")
+		self.channel.basic_consume(queue=self.queueName, on_message_callback=onRequestWrapper)
+		# print(" [*] Waiting for messages. To exit press CTRL+C")
 		self.channel.start_consuming()  # 启动消费者，开始监听队列并处理消息
+		self.connection.close()
+
 
 	@staticmethod
 	def on_request(ch, method, props, body, callback):

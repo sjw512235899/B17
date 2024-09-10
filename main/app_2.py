@@ -169,7 +169,7 @@ class HandelMessage(object):
         # 使用实例调用 send_message 方法
         print('this is message', message)
         SendEqpAlarmQueue.send_message(json.dumps(message))
-        logger.info(f"[PID {os.getpid()}]  *************A sample completed************")
+        logger.info(f"[PID {os.getpid()}]  *************send algo result to server************ {message}")
 
 
 if __name__ == '__main__':

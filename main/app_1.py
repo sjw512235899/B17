@@ -6,6 +6,8 @@
 # @File    : app_1.py
 # @Description :
 import os
+import traceback
+
 import pika
 import yaml
 import time
@@ -53,7 +55,6 @@ def cleanupProcesses():
             p.join()
     processes = []
 
-
 class ReceiveMqCl(RabbitMQClientCl):
 
     @staticmethod
@@ -77,7 +78,7 @@ class ReceiveMqCl(RabbitMQClientCl):
     @staticmethod
     def processData(mqData):
 
-        logger.info(f"[PID {os.getpid()}] receive message:{mqData}")
+        logger.info(f"[PID {os.getpid()}] receive MQ message:{mqData}")
         # 创建 Session 实例
         session = Session()
         # 查找TRACE文件
@@ -133,9 +134,9 @@ class ReceiveMqCl(RabbitMQClientCl):
 
 
         # 使用实例调用 send_message 方法
-        print('this is message', message)
+        # print('this is message', message)
         SendEqpAlarmQueue.send_message(json.dumps(message))
-        logger.info(f"[PID {os.getpid()}]  *************A sample completed************")
+        logger.info(f"[PID {os.getpid()}]  *************send algo result to server************ { message }")
 
 
 if __name__ == '__main__':
@@ -143,9 +144,14 @@ if __name__ == '__main__':
         "RabbitmqCommunicationTest"]["port"], userName=configData["RabbitmqCommunicationTest"]["userName"],
                                passWord=configData["RabbitmqCommunicationTest"]["passWord"],
                                queueName=configData["RabbitmqCommunicationTest"]["receiveQueue"])
+    try:
+        ReceiveQueue.receive_messages(ReceiveQueue.handleMessage)
+        app.run(debug=True, use_reloader=True)
+        # 当Flask应用退出时，清理所有进程
+        atexit.register(cleanupProcesses)
+    except Exception as e:
+        traceback.print_exc()  # 打印详细的错误信息
+        logger.error("\n" + "algo server error: " + traceback.format_exc())
 
-    ReceiveQueue.receive_messages(ReceiveQueue.handleMessage)
 
-    app.run(debug=True, use_reloader=True)
-    # 当Flask应用退出时，清理所有进程
-    atexit.register(cleanupProcesses)
+
