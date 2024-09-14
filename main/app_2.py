@@ -109,67 +109,57 @@ class HandelMessage(object):
     """
     功能：抽数据以及算法处理 
     """
-    @staticmethod
-    def processData(mqData):
 
-        logger.info(f"[PID {os.getpid()}] receive message:{mqData}")
-        # 创建 Session 实例
-        session = Session()
-        # 查找TRACE文件
+    @classmethod
+    def processData(cls, mqData):
         try:
+            logger.info(f"[PID {os.getpid()}] receive message:{mqData}")
+            session = Session()
             traceData = session.query(PdmEqpTrace).filter(PdmEqpTrace.SERVO_ID == mqData['dataId']).all()
-            "dfTrace trace文件 df格式"""
             dfTrace, dfTraceCols = ConnectionSql.tabToDf(traceData, PdmEqpTrace)
             dfTrace['SPEED_RATIO'] = pd.to_numeric(dfTrace['SPEED_RATIO'], errors='coerce')
             robot_speed = dfTrace['SPEED_RATIO'].mean(skipna=False)
             logger.info(f"[PID {os.getpid()}] robot speed mean:{robot_speed}")
             print('this is Trace', dfTrace)
+
+            DynamicTable = loadTable(mqData['servoTableName'])
+            servoData = session.query(DynamicTable).all()
+            dfServo, dfServoCols = ConnectionSql.tabToDf(servoData, DynamicTable)
+
+            device_config = next(
+                (device for device in configData['devices'] if device['device_name'] == mqData["eqpName"]), None)
+            start_time = time.time()
+            handler = MyHandler(device_config)
+            prediction = handler.on_created(dfServo, robot_speed)
+            print('this is result', prediction)
+            logger.info(f"[PID {os.getpid()}] ServoData  device name:{mqData['eqpName']}")
+            end_time = time.time()
+
+            start_datetime = datetime.fromtimestamp(start_time)
+            end_datetime = datetime.fromtimestamp(end_time)
+            start_time_str = start_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
+            end_time_str = end_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
+
+            max_result = max(item['result'] for item in prediction)
+            message = {
+                "id": mqData["id"],
+                "state": "finished",
+                "dataId": mqData["dataId"],
+                "eqpName": mqData["eqpName"],
+                "eqpType": mqData["eqpType"],
+                "executor": "AIgoSvr-01",
+                "startTime": start_time_str,
+                "endTime": end_time_str,
+                "result": max_result,
+                "algo": prediction
+            }
+            print('this is message', message)
+            # SendEqpAlarmQueue.send_message(json.dumps(message))
+            RabbitMQUtils.send(cls.conn, cls.rep_queue, json.dumps(message))
+            logger.info(f"[PID {os.getpid()}]  *************send algo result to server************ {message}")
+
         except Exception as e:
-            logger.error(f"Error querying trace data: {e}")
-
-        logger.info(f"[PID {os.getpid()}] get Trace file:{mqData['dataId']}")
-        # 查找 servodata 文件
-        DynamicTable = loadTable(mqData['servoTableName'])
-        servoData = session.query(DynamicTable).all()
-        """dfServo servo文件 df格式"""
-        dfServo, dfServoCols = ConnectionSql.tabToDf(servoData, DynamicTable)
-
-        # 创建MyHandler实例并传入配置信息
-        device_config = next((device for device in configData['devices'] if device['device_name'] == mqData["eqpName"]),
-                             None)
-        start_time = time.time()
-        handler = MyHandler(device_config)
-        prediction = handler.on_created(dfServo, robot_speed)
-        print('this is result', prediction)
-        logger.info(f"[PID {os.getpid()}] ServoData  device name:{mqData['eqpName']}")
-        end_time = time.time()
-        # 将时间戳转换为datetime对象
-        start_datetime = datetime.fromtimestamp(start_time)
-        end_datetime = datetime.fromtimestamp(end_time)
-
-        # 格式化为年月日时分秒毫秒的字符串
-        start_time_str = start_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
-        end_time_str = end_datetime.strftime('%Y-%m-%d %H:%M:%S.%f')
-
-        max_result = max(item['result'] for item in prediction)
-        # 合并预测结果与原始消息
-        # 构造新的消息格式
-        message = {
-            "id": mqData["id"],  # 消息传过来的
-            "state": "finished",  # 算法是否正常或异常完成
-            "dataId": mqData["dataId"],  # 消息传过来的
-            "eqpName": mqData["eqpName"],  # 消息传过来的
-            "executor": "AIgoSvr-01",  # 默认值
-            "startTime": start_time_str,  # 算法开始执行时间
-            "endTime": end_time_str,  # 算法处理完成时间
-            "result": max_result,  # 整台设备，跟下面保持一致：0，1，2
-            "algo": prediction  # 结果列表
-        }
-
-        # 使用实例调用 send_message 方法
-        print('this is message', message)
-        SendEqpAlarmQueue.send_message(json.dumps(message))
-        logger.info(f"[PID {os.getpid()}]  *************send algo result to server************ {message}")
+            logger.error(f"Error processing data: {e}")
 
 
 if __name__ == '__main__':
