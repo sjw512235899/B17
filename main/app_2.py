@@ -146,7 +146,6 @@ class HandelMessage(object):
                 "state": "finished",
                 "dataId": mqData["dataId"],
                 "eqpName": mqData["eqpName"],
-                "eqpType": mqData["eqpType"],
                 "executor": "AIgoSvr-01",
                 "startTime": start_time_str,
                 "endTime": end_time_str,

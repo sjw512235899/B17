@@ -53,8 +53,19 @@ class RabbitMQUtils(object):
         :param rep_queue: 发送消息的队列
         :param rep_msg: 发送的消息
         """
-        channel = conn.channel()
-        channel.basic_publish(exchange=rep_queue, routing_key=rep_queue, body=rep_msg)
+        try:
+            channel = conn.channel()
+            result = channel.basic_publish(exchange='',
+                                           routing_key=rep_queue,
+                                           body=rep_msg)
+            # basic_publish 返回 None 或者 异常，这里检查是否成功
+            success = True if result is None else False
+            print("消息发送成功")
+        except Exception as e:
+            print(f"Failed to send message: {e}")
+            success = False
+        finally:
+            return success
 
     @classmethod
     def close(cls, conn):
