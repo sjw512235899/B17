@@ -27,7 +27,7 @@ if __name__ == '__main__':
 				"id": "algname_edition_release date",
 				"key": "X",
 				"value": "",
-				"range": "30",  # 参考范围
+				"range": "30",
 				"result": "",
 				"detail": ""
 			}

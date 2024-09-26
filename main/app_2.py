@@ -1,14 +1,6 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-# @Time    : 2024/8/6 15:34
-# @Author  : 
-# @ProjectName :PyCharm
-# @File    : app_1.py
-# @Description :
 import logging
 import os
 import traceback
-
 import pika
 import yaml
 import time
@@ -28,6 +20,8 @@ from multiprocessmanager import MultiProcessManagerCl
 from sqloracle import engine, PdmEqpServo, PdmEqpTrace, loadTable, ConnectionSql
 from utils.rabbitUtils import RabbitMQUtils
 
+
+# 假设其他导入和初始化代码已经存在
 app = Flask(__name__)
 warnings.filterwarnings("ignore")
 Session = sessionmaker(bind=engine)
@@ -83,6 +77,8 @@ class HandelMessage(object):
     def __init__(self):
         RabbitMQUtils.receive(self.conn, self.rec_queue, self.handleMessage)  # 调用接收消息服务
 
+
+
     """
     功能：获取设备配置
     """
@@ -97,9 +93,14 @@ class HandelMessage(object):
     """
     @classmethod
     def handleMessage(cls, ch, method, properties, body):
-        print(f"received:{body.decode('utf-8')}")
-        mqData = json.loads(body.decode())
-        MultiProcessManager.addAndStartProcess(cls.processData, mqData)
+        try:
+            print(f"received:{body.decode('utf-8')}")
+            mqData = json.loads(body.decode())
+            MultiProcessManager.addAndStartProcess(cls.processData, mqData)
+        except json.JSONDecodeError as e:
+            logger.error(f"JSON 解析错误: {e}")
+        except Exception as e:
+            logger.error(f"解析消息时发生错误: {e}")
 
         # todo 开启多进程
         # todo 交给算法处理
@@ -152,6 +153,7 @@ class HandelMessage(object):
                 "result": max_result,
                 "algo": prediction
             }
+
             print('this is message', message)
             # SendEqpAlarmQueue.send_message(json.dumps(message))
             RabbitMQUtils.send(cls.conn, cls.rep_queue, json.dumps(message))
@@ -159,6 +161,17 @@ class HandelMessage(object):
 
         except Exception as e:
             logger.error(f"Error processing data: {e}")
+
+
+def cleanupProcesses():
+    """清理所有进程"""
+    global processes
+    for p in processes:
+        if p.is_alive():
+            p.terminate()
+            p.join()
+    processes.clear()
+
 
 
 if __name__ == '__main__':
@@ -169,4 +182,4 @@ if __name__ == '__main__':
         atexit.register(cleanupProcesses)
     except Exception as e:
         traceback.print_exc()  # 打印详细的错误信息
-        logging.error("\n" + "启动错误：" + traceback.format_exc())
+        logger.error("\n" + "启动错误：" + traceback.format_exc())
