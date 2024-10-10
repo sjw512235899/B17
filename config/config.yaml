@@ -15,7 +15,7 @@ devices:
       threshold_axisRL: 0.1
       threshold_axisZ1: 0.1
       threshold_axisZ2: 0.01
-  - device_name: IN02
+  - device_name: 7AMM02
     positive_vector_x: ./config/IN02/positive_x_02.npy
     positive_vector_th: ./config/IN02/positive_th_02.npy
     positive_vector_rr: ./config/IN02/positive_rr_02.npy
@@ -39,7 +39,7 @@ devices:
     positive_vector_z1: ./config/IN03/positive_z1_03.npy
     positive_vector_z2: ./config/IN03/positive_z2_03.npy
     threshold_min: 0.6
-    threshold_max: 1.1
+    threshold_max: 1.100
     threshold_axis:
       threshold_axisX: 0.2
       threshold_axisTH: 0.2
@@ -78,15 +78,15 @@ OracleSql:
 RabbitmqCommunicationTest:
   # 测试环境rabbitmq参数
   #host: 60.204.198.85 sineva
-  host: 112.124.12.248  #yurl
-  port: 5162
-  userName: sineva
-  passWord: sineva
+  #host: 112.124.12.248  #yurl
+#  port: 5162
+#  userName: sineva
+#  passWord: sineva
 
-#  host: localhost
-#  port: 5672
-#  userName: guest
-#  passWord: guest
+  host: localhost
+  port: 5672
+  userName: guest
+  passWord: guest
   receiveQueue: diagnose_task_to_algorithm
   sendEqpAlarmQueue: diagnose_result_to_server
   sendSysAlarmQueue: system_alarm_to_server
