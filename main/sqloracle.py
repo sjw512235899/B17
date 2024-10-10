@@ -11,7 +11,6 @@ import datetime
 import pandas as pd
 import cx_Oracle as cx
 
-
 from tools import configData
 from sqlalchemy.exc import NoSuchTableError
 from sqlalchemy import create_engine, MetaData, Table, select
@@ -46,9 +45,9 @@ class ConnectionSql:
     def tabToDf(tables, sqlCl):
         """
 
-	    :param tables: 从数据库读出来的表
-	    :return: df
-	    """
+            :param tables: 从数据库读出来的表
+            :return: df
+            """
         # 获取所有列名
         columns = [c.key for c in class_mapper(sqlCl).columns]
         # 将查询结果转换为字典列表
@@ -94,13 +93,12 @@ def loadTable(tableName):
     tables = inspector.get_table_names()
 
     # 直接使用inspect模块获取表信息
-    #inspect模块获取的列名可能是小写的，即使在数据库中它们是大写的。这可能是由于数据库驱动或连接配置导致的。
+    # inspect模块获取的列名可能是小写的，即使在数据库中它们是大写的。这可能是由于数据库驱动或连接配置导致的。
     columns = inspector.get_columns(tableName)
-    primary_keys = [key.upper() for key in inspector.get_pk_constraint(tableName)['constrained_columns']]  # 转换主键列为大写
 
     # 创建表定义
-    dynamicTable = Table(tableName, metadata,
-                         *[Column(column['name'].upper(), column['type'], primary_key=(column['name'].upper() in primary_keys))
+    dynamicTable = Table(tableName, metadata,Column('servo_id', String(255), primary_key=True),
+                         *[Column(column['name'].upper(), column['type'])
                            for column in columns],  # 将列名转换为大写
                          extend_existing=True)
 
@@ -112,9 +110,6 @@ def loadTable(tableName):
     for column in columns:
         print(f"- {column['name'].upper()}")  # 将列名转换为大写
     return PdmEqpServo
-
-
-
 
 
 if __name__ == '__main__':
