@@ -1,95 +1,96 @@
 devices:
-  - device_name: 7AEWS01
-    positive_vector_x: ../config/7AEWS01/positive_x.npy
-    positive_vector_th: ../config/7AEWS01/positive_th.npy
-    positive_vector_rr: ../config/7AEWS01/positive_rr.npy
-    positive_vector_rl: ../config/7AEWS01/positive_rl.npy
-    positive_vector_z1: ../config/7AEWS01/positive_z1.npy
-    positive_vector_z2: ../config/7AEWS01/positive_z2.npy
-    threshold_min: 0.5
-    threshold_max: 1.0
-    threshold_axis:
-      threshold_axisX: 0.1
-      threshold_axisTH: 0.1
-      threshold_axisRR: 0.1
-      threshold_axisRL: 0.1
-      threshold_axisZ1: 0.1
-      threshold_axisZ2: 0.01
-  - device_name: 7AMM02
-    positive_vector_x: ./config/IN02/positive_x_02.npy
-    positive_vector_th: ./config/IN02/positive_th_02.npy
-    positive_vector_rr: ./config/IN02/positive_rr_02.npy
-    positive_vector_rl: ./config/IN02/positive_rl_02.npy
-    positive_vector_z1: ./config/IN02/positive_z1_02.npy
-    positive_vector_z2: ./config/IN02/positive_z2_02.npy
-    threshold_min: 0.4
-    threshold_max: 0.9
-    threshold_axis:
-      threshold_axisX: 0.15
-      threshold_axisTH: 0.15
-      threshold_axisRR: 0.15
-      threshold_axisRL: 0.15
-      threshold_axisZ1: 0.15
-      threshold_axisZ2: 0.015
-  - device_name: IN03
-    positive_vector_x: ./config/IN03/positive_x_03.npy
-    positive_vector_th: ./config/IN03/positive_th_03.npy
-    positive_vector_rr: ./config/IN03/positive_rr_03.npy
-    positive_vector_rl: ./config/IN03/positive_rl_03.npy
-    positive_vector_z1: ./config/IN03/positive_z1_03.npy
-    positive_vector_z2: ./config/IN03/positive_z2_03.npy
-    threshold_min: 0.6
-    threshold_max: 1.100
-    threshold_axis:
-      threshold_axisX: 0.2
-      threshold_axisTH: 0.2
-      threshold_axisRR: 0.2
-      threshold_axisRL: 0.2
-      threshold_axisZ1: 0.2
-      threshold_axisZ2: 0.02
+  - device_name: FPHT02-OVEN-RB1
+    base_path: ../config/FPHT02-OVEN-RB1/FPHT02-OVEN-RB1
+
+  - device_name: FPHT03-OVEN-RB1
+    base_path: ../config/FPHT03-OVEN-RB1/FPHT03-OVEN-RB1
+
+  - device_name: FPHT05-UNLD-RB1
+    base_path: ../config/FPHT05-UNLD-RB1/FPHT05-UNLD-RB1
+
+  - device_name: FPHT10-OVEN-RB1
+    base_path: ../config/FPHT10-OVEN-RB1/FPHT10-OVEN-RB1
+
+  - device_name: FPHT10-HPCP-RB3
+    base_path: ../config/FPHT10-HPCP-RB3/FPHT10-HPCP-RB3
+
+  - device_name: FPHT12-OVEN-RB1
+    base_path: ../config/FPHT12-OVEN-RB1/FPHT12-OVEN-RB1
+
+  - device_name: HCIAS02-TR12
+    base_path: ../config/HCIAS02-TR12/HCIAS02-TR12
+
+  - device_name: HCIPI02-TR07
+    base_path: ../config/HCIPI02-TR07/HCIPI02-TR07
+
 
 
 Logger:
   #日志参数
   backupCount: 7
   interval: 1
-  loggerName: B7
+  loggerName: B17
   loggerPath: D:\logs
   loggerPrefix: PDMLOG
   when: midnight
 
-OracleClient:
-  positionwj: 'D:\SoftWare\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2'
-  positionzjj: 'D:\Install\instantclient-basic-windows.x64-11.2.0.4.0\instantclient-basic-windows.x64-11.2.0.4.0\instantclient_11_2'
-  positionyurl: 'C:\oracle\instantclient_19_24'
-  positiondeploy:
 
-OracleSql:
+PostgreSql:
   # 测试环境
-  # oracle数据库
-  host: 10.3.5.144
-  port: 1521
-  username: SINEVA
-  password: sineva
-  servicename: SID
-  sid: pdb
+  # PostgreSql数据库
+#  host: 'localhost'
+#  port: '5432'
+#  user: 'postgres'
+#  password: 'postgres'
+#  dbname: 'postgres'
+
+  #PostgreSql生产环境
+  host: '1.94.243.4'
+  port: 5555
+  user: 'postgres'
+  password: 'postgres'
+  dbname: 'b11_pdm'
+  select_days: 200000
 
 
-RabbitmqCommunicationTest:
-  # 测试环境rabbitmq参数
-  #host: 60.204.198.85 sineva
-  #host: 112.124.12.248  #yurl
-#  port: 5162
-#  userName: sineva
-#  passWord: sineva
-
-  host: localhost
+Rabbitmq:
+  #测试环境rabbitmq参数
+  host: 'localhost'
   port: 5672
-  userName: guest
-  passWord: guest
+  userName: "guest"
+  passWord: "guest"
+
+  #生成环境rabbitmq参数
+#  host: '1.94.243.4'
+#  port: 3306
+#  userName: 'sineva'
+#  passWord: 'sineva'
   receiveQueue: diagnose_task_to_algorithm
   sendEqpAlarmQueue: diagnose_result_to_server
   sendSysAlarmQueue: system_alarm_to_server
 
+#auto_update:
+#  model_upgrade_datas: 10000
+#  num_epochs: 10
+#  batch_size: 16
+#  lr: 0.0001
+#  threshold_upgrade_days: 10000
 
+max_processes: 2
+
+
+suffixes:
+    z1_scale: _Z1_scale.pkl
+    x_scale: _X_scale.pkl
+    th_scale: _TH_scale.pkl
+    rr_scale: _RR_scale.pkl
+    rl_scale: _RL_scale.pkl
+    z2_scale: _Z2_scale.pkl
+    z1_CAEmodel: _Z1_CAEmodel.pkl
+    x_CAEmodel: _X_CAEmodel.pkl
+    th_CAEmodel: _TH_CAEmodel.pkl
+    rr_CAEmodel: _RR_CAEmodel.pkl
+    rl_CAEmodel: _RL_CAEmodel.pkl
+#    z1_CAEmodel: _Z1_CAEmodel.pkl
+    z2_CAEmodel: _Z2_CAEmodel.pkl
 
